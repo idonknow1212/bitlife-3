@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BitLife</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial; background: #000; color: #fff; }
+        .game { max-width: 600px; margin: 20px auto; background: #111; padding: 20px; border-radius: 10px; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat { background: #222; padding: 15px; border-radius: 5px; }
+        .stat-label { font-size: 0.9em; color: #aaa; }
+        .stat-value { font-size: 1.8em; color: #0f0; font-weight: bold; }
+        .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        button { background: #0066cc; color: #fff; border: none; padding: 12px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #0052a3; }
+        .log { background: #222; padding: 15px; border-radius: 5px; max-height: 250px; overflow-y: auto; }
+        .log-item { padding: 5px; margin: 5px 0; background: #333; border-left: 3px solid #0f0; }
+        .info { background: #222; padding: 15px; border-radius: 5px; margin: 10px 0; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { flex: 1; padding: 10px; background: #333; color: #fff; border: none; cursor: pointer; border-radius: 5px; }
+        .tab-btn.active { background: #0066cc; }
+    </style>
+</head>
+<body>
+    <div class="game">
+        <h1>🎮 BitLife</h1>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('main')">Main</button>
+            <button class="tab-btn" onclick="switchTab('career')">Career</button>
+            <button class="tab-btn" onclick="switchTab('love')">Love</button>
+            <button class="tab-btn" onclick="switchTab('buy')">Shopping</button>
+        </div>
+
+        <!-- MAIN TAB -->
+        <div id="main" class="section active">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Age</div>
+                    <div class="stat-value" id="age">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Year</div>
+                    <div class="stat-value" id="year">2026</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Health</div>
+                    <div class="stat-value" id="health">100</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Happiness</div>
+                    <div class="stat-value" id="happiness">100</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Intelligence</div>
+                    <div class="stat-value" id="intel">50</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Money</div>
+                    <div class="stat-value" id="money">$1000</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button onclick="ageUp()">Age Up 📅</button>
+                <button onclick="work()">Work 💼</button>
+                <button onclick="exercise()">Exercise 💪</button>
+                <button onclick="haveFun()">Have Fun 🎉</button>
+                <button onclick="study()">Study 📚</button>
+                <button onclick="rest()">Rest 😴</button>
+            </div>
+
+            <div class="info">
+                <strong>Status:</strong><br>
+                Job: <span id="job">Unemployed</span><br>
+                Education: <span id="edu">None</span><br>
+                Relationship: <span id="rel">Single</span><br>
+                Home: <span id="home">Apartment</span><br>
+                Car: <span id="car">None</span>
+            </div>
+
+            <h3>Life Events:</h3>
+            <div class="log" id="log"></div>
+        </div>
+
+        <!-- CAREER TAB -->
+        <div id="career" class="section">
+            <h2>Choose Your Career</h2>
+            <button onclick="getJob('Doctor')">Doctor - $8000/year (Intel 80)</button>
+            <button onclick="getJob('Engineer')">Engineer - $6000/year (Intel 70)</button>
+            <button onclick="getJob('Teacher')">Teacher - $3500/year (Intel 60)</button>
+            <button onclick="getJob('Lawyer')">Lawyer - $7000/year (Intel 75)</button>
+            <button onclick="getJob('Artist')">Artist - $2000/year (Intel 50)</button>
+            <button onclick="getJob('Athlete')">Athlete - $5000/year (Intel 40)</button>
+            <button onclick="getJob('CEO')">CEO - $10000/year (Intel 80)</button>
+            <button onclick="getJob('Musician')">Musician - $3000/year (Intel 60)</button>
+        </div>
+
+        <!-- LOVE TAB -->
+        <div id="love" class="section">
+            <h2>Love & Relationships</h2>
+            <button onclick="meetPerson()">Meet Someone 💕</button>
+            <button onclick="askOut()">Ask Out 💏</button>
+            <button onclick="getMarried()">Get Married 💍</button>
+            <button onclick="haveChild()">Have Child 👶</button>
+            <button onclick="breakUp()">Break Up 💔</button>
+            <div class="info">
+                <strong>Your Relationship:</strong><br>
+                Status: <span id="rel-status">Single</span><br>
+                Partner: <span id="partner">None</span><br>
+                Children: <span id="children">0</span>
+            </div>
+        </div>
+
+        <!-- SHOPPING TAB -->
+        <div id="buy" class="section">
+            <h2>Shopping</h2>
+            <button onclick="buyHouse()">Buy House - $50,000 🏠</button>
+            <button onclick="buyCar()">Buy Car - $30,000 🚗</button>
+            <button onclick="buyBoat()">Buy Boat - $100,000 ⛵</button>
+            <div class="info">
+                <strong>Your Assets:</strong><br>
+                Home: <span id="home-buy">Apartment</span><br>
+                Car: <span id="car-buy">None</span><br>
+                Boat: <span id="boat">None</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game Data
+        let player = {
+            name: 'Player',
+            age: 0,
+            year: 2026,
+            health: 100,
+            happiness: 100,
+            money: 1000,
+            intelligence: 50,
+            job: 'Unemployed',
+            salary: 0,
+            education: 'None',
+            relationship: 'Single',
+            partner: null,
+            children: 0,
+            home: 'Apartment',
+            car: 'None',
+            boat: 'None',
+            log: [],
+            isDead: false
+        };
+
+        const jobs = {
+            'Doctor': { salary: 8000, intel: 80 },
+            'Engineer': { salary: 6000, intel: 70 },
+            'Teacher': { salary: 3500, intel: 60 },
+            'Lawyer': { salary: 7000, intel: 75 },
+            'Artist': { salary: 2000, intel: 50 },
+            'Athlete': { salary: 5000, intel: 40 },
+            'CEO': { salary: 10000, intel: 80 },
+            'Musician': { salary: 3000, intel: 60 }
+        };
+
+        // Load game
+        function loadGame() {
+            let saved = localStorage.getItem('bitlife');
+            if (saved) {
+                player = JSON.parse(saved);
+            } else {
+                player.name = prompt('Enter your name:') || 'Player';
+                addLog(`Welcome to BitLife, ${player.name}!`);
+            }
+            render();
+        }
+
+        // Save game
+        function saveGame() {
+            localStorage.setItem('bitlife', JSON.stringify(player));
+        }
+
+        // Age up
+        function ageUp() {
+            if (player.isDead) return;
+            
+            player.age++;
+            player.year++;
+            player.health -= Math.random() * 5;
+            player.happiness -= 2;
+
+            if (player.salary > 0) {
+                player.money += player.salary;
+                addLog(`Age ${player.age}: Earned $${player.salary} from ${player.job}`);
+            } else {
+                addLog(`Age ${player.age}: Birthday!`);
+            }
+
+            // Random events
+            if (Math.random() > 0.8) {
+                let events = [
+                    { text: 'Found $100! 💰', money: 100 },
+                    { text: 'Got sick... 🤒', health: -15, money: -200 },
+                    { text: 'Won a prize! 🎁', money: 500 },
+                    { text: 'Bad luck... 😞', happiness: -20 }
+                ];
+                let event = events[Math.floor(Math.random() * events.length)];
+                addLog(`Age ${player.age}: ${event.text}`);
+                if (event.money) player.money += event.money;
+                if (event.health) player.health += event.health;
+                if (event.happiness) player.happiness += event.happiness;
+            }
+
+            if (player.health <= 0 || player.age > 120) {
+                player.isDead = true;
+                addLog(`${player.name} died at age ${player.age} 💀`);
+            }
+
+            saveGame();
+            render();
+        }
+
+        // Work
+        function work() {
+            if (player.job === 'Unemployed') {
+                alert('Get a job first!');
+                return;
+            }
+            player.money += player.salary / 12;
+            player.happiness -= 5;
+            addLog('Worked hard and earned some money 💼');
+            saveGame();
+            render();
+        }
+
+        // Exercise
+        function exercise() {
+            player.health = Math.min(100, player.health + 15);
+            player.happiness -= 5;
+            addLog('Went to the gym 💪');
+            saveGame();
+            render();
+        }
+
+        // Have fun
+        function haveFun() {
+            player.happiness = Math.min(100, player.happiness + 20);
+            player.money -= 100;
+            addLog('Had a great time with friends! 🎉');
+            saveGame();
+            render();
+        }
+
+        // Study
+        function study() {
+            player.intelligence = Math.min(100, player.intelligence + 5);
+            player.happiness -= 5;
+            addLog('Studied and gained knowledge 📚');
+            saveGame();
+            render();
+        }
+
+        // Rest
+        function rest() {
+            player.health = Math.min(100, player.health + 20);
+            addLog('Had a good rest 😴');
+            saveGame();
+            render();
+        }
+
+        // Get job
+        function getJob(jobName) {
+            const job = jobs[jobName];
+            if (player.intelligence < job.intel) {
+                alert(`You need ${job.intel} intelligence! You have ${player.intelligence}`);
+                return;
+            }
+            player.job = jobName;
+            player.salary = job.salary;
+            addLog(`Got job as ${jobName}! Salary: $${job.salary}/year`);
+            saveGame();
+            render();
+        }
+
+        // Love
+        function meetPerson() {
+            if (player.age < 16) {
+                alert('Too young!');
+                return;
+            }
+            if (Math.random() > 0.4) {
+                player.relationship = 'Dating';
+                player.partner = ['Alex', 'Jamie', 'Morgan', 'Casey'][Math.floor(Math.random() * 4)];
+                addLog(`You met ${player.partner}! 💕`);
+            } else {
+                addLog('Nobody was interested... 😞');
+            }
+            saveGame();
+            render();
+        }
+
+        function askOut() {
+            if (player.relationship === 'Single') {
+                alert('Meet someone first!');
+                return;
+            }
+            addLog(`Asked ${player.partner} out! 💏`);
+            saveGame();
+            render();
+        }
+
+        function getMarried() {
+            if (player.relationship !== 'Dating') {
+                alert('Start dating first!');
+                return;
+            }
+            player.relationship = 'Married';
+            addLog(`Married ${player.partner}! 💍`);
+            saveGame();
+            render();
+        }
+
+        function haveChild() {
+            if (player.relationship !== 'Married') {
+                alert('Get married first!');
+                return;
+            }
+            player.children++;
+            addLog(`Had a child! 👶 (Total: ${player.children})`);
+            saveGame();
+            render();
+        }
+
+        function breakUp() {
+            if (player.relationship === 'Single') return;
+            addLog(`Broke up with ${player.partner} 💔`);
+            player.relationship = 'Single';
+            player.partner = null;
+            saveGame();
+            render();
+        }
+
+        // Shopping
+        function buyHouse() {
+            if (player.money < 50000) {
+                alert('Need $50,000!');
+                return;
+            }
+            player.money -= 50000;
+            player.home = 'House';
+            addLog('Bought a house! 🏠');
+            saveGame();
+            render();
+        }
+
+        function buyCar() {
+            if (player.money < 30000) {
+                alert('Need $30,000!');
+                return;
+            }
+            player.money -= 30000;
+            player.car = 'Car';
+            addLog('Bought a car! 🚗');
+            saveGame();
+            render();
+        }
+
+        function buyBoat() {
+            if (player.money < 100000) {
+                alert('Need $100,000!');
+                return;
+            }
+            player.money -= 100000;
+            player.boat = 'Yacht';
+            addLog('Bought a yacht! ⛵');
+            saveGame();
+            render();
+        }
+
+        // Log
+        function addLog(text) {
+            player.log.unshift(text);
+            if (player.log.length > 20) player.log.pop();
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Render
+        function render() {
+            document.getElementById('age').textContent = player.age;
+            document.getElementById('year').textContent = player.year;
+            document.getElementById('health').textContent = Math.round(player.health);
+            document.getElementById('happiness').textContent = Math.round(player.happiness);
+            document.getElementById('intel').textContent = Math.round(player.intelligence);
+            document.getElementById('money').textContent = '$' + Math.round(player.money);
+            
+            document.getElementById('job').textContent = player.job;
+            document.getElementById('edu').textContent = player.education;
+            document.getElementById('rel').textContent = player.relationship;
+            document.getElementById('home').textContent = player.home;
+            document.getElementById('car').textContent = player.car;
+            
+            document.getElementById('rel-status').textContent = player.relationship;
+            document.getElementById('partner').textContent = player.partner || 'None';
+            document.getElementById('children').textContent = player.children;
+            
+            document.getElementById('home-buy').textContent = player.home;
+            document.getElementById('car-buy').textContent = player.car;
+            document.getElementById('boat').textContent = player.boat;
+
+            let logHtml = '';
+            player.log.forEach(entry => {
+                logHtml += `<div class="log-item">${entry}</div>`;
+            });
+            document.getElementById('log').innerHTML = logHtml;
+        }
+
+        // Initialize
+        loadGame();
+    </script>
+</body>
+</html>
